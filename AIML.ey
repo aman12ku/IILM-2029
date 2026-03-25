@@ -1,0 +1,39 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+# 1. CREATE SYNTHETIC DATASET
+np.random.seed(42)
+N = 1000
+latitudes = np.r_[np.random.normal(30.0, 0.5, N//2),
+                  np.random.normal(31.5, 0.3, N//2)]
+movement = np.r_[np.random.exponential(scale=0.5, size=int(0.95*N)),
+                 np.random.uniform(5, 20, int(0.05*N))]
+ndvi_vals = np.r_[np.random.normal(0.75, 0.1, int(0.7*N)),
+                  np.random.normal(0.20, 0.05, int(0.3*N))]
+ndvi_vals = np.clip(ndvi_vals, -0.1, 1.0)  # keep within realistic range
+
+df = pd.DataFrame({
+    "Latitude": latitudes,
+    "Movement_Speed": movement,
+    "NDVI": ndvi_vals
+})
+ 2. PLOTTING DISTRIBUTIONS
+fig, axes = plt.subplots(1, 3, figsize=(18, 5))
+fig.suptitle("Wildlife Corridor - Variable Distributions", fontsize=16, fontweight="bold")
+axes[0].hist(df["Latitude"], bins=30, color="skyblue", edgecolor="black", alpha=0.7)
+axes[0].set_title("Latitude (GPS Spread)")
+axes[0].set_xlabel("Latitude")
+axes[0].set_ylabel("Frequency")
+axes[1].hist(df["Movement_Speed"], bins=50, color="salmon", edgecolor="black", alpha=0.7)
+axes[1].set_xlim(0, 5)  # zoom into the dense region
+axes[1].set_title("Movement Speed (m/s)")
+axes[1].set_xlabel("Speed")
+axes[1].set_ylabel("Frequency")
+axes[2].hist(df["NDVI"], bins=30, color="lightgreen", edgecolor="black", alpha=0.7)
+axes[2].set_title("NDVI (Vegetation Index)")
+axes[2].set_xlabel("NDVI Value")
+axes[2].set_ylabel("Frequency")
+
+plt.tight_layout(rect=[0, 0.03, 1, 0.95])
+plt.show()
